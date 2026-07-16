@@ -1,0 +1,78 @@
+---
+# Source: production-devops-platform/templates/namespace.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: devops-platform
+  labels:
+    app.kubernetes.io/name: production-devops-platform
+    app.kubernetes.io/managed-by: Helm
+---
+# Source: production-devops-platform/templates/backend-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: backend-deployment
+  namespace: devops-platform
+  labels:
+    app: backend
+    app.kubernetes.io/name: production-devops-platform
+    app.kubernetes.io/component: backend
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: backend
+
+  template:
+    metadata:
+      labels:
+        app: backend
+        app.kubernetes.io/name: production-devops-platform
+        app.kubernetes.io/component: backend
+
+    spec:
+      serviceAccountName: backend-service-account
+
+      containers:
+        - name: backend-container
+
+          image: "dev239/devops-backend:v3"
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 5
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 10
+
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+
+          envFrom:
+            - secretRef:
+                name: postgres-secret
+
+            - configMapRef:
+                name: postgres-config

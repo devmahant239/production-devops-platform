@@ -1,0 +1,77 @@
+namespace:
+  create: true
+  name: devops-platform
+
+backend:
+  replicaCount: 2
+
+  image:
+    repository: dev239/devops-backend
+    tag: v3
+    pullPolicy: IfNotPresent
+
+  containerPort: 8000
+
+  service:
+    type: ClusterIP
+    port: 8000
+
+  serviceAccount:
+    name: backend-service-account
+
+  probes:
+    readiness:
+      path: /health
+      initialDelaySeconds: 10
+      periodSeconds: 5
+
+    liveness:
+      path: /health
+      initialDelaySeconds: 20
+      periodSeconds: 10
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+postgres:
+  secretName: postgres-secret
+  configMapName: postgres-config
+
+  image:
+    repository: postgres
+    tag: "16"
+    pullPolicy: IfNotPresent
+
+  service:
+    name: postgres
+    type: ClusterIP
+    port: 5432
+
+  auth:
+    username: admin
+    password: admin123
+
+  database: devopsdb
+  host: postgres
+  port: "5432"
+
+  persistence:
+    accessMode: ReadWriteOnce
+    size: 1Gi
+
+
+
+ingress:
+  className: nginx
+  host: helm.devops.local
+
+hpa:
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70

@@ -38,7 +38,7 @@ def home():
 
     return {
         "message":
-        "DevOps Platform API Running"
+        "DevOps Platform API Running - Version 3"
     }
 
 

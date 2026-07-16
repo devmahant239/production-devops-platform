@@ -23,7 +23,7 @@ spec:
       serviceAccountName: backend-service-account
       containers:
         - name: backend-container
-          image: dev239/devops-backend:v2
+          image: dev239/devops-backend:v3
 
           ports:
             - containerPort: 8000
@@ -58,3 +58,6 @@ spec:
 
             - configMapRef:
                 name: postgres-config
+
+
+                
