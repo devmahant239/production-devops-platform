@@ -1,12 +1,7 @@
 from fastapi import FastAPI, Depends
-from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
-from prometheus_client import (
-    generate_latest,
-    CONTENT_TYPE_LATEST,
-    REGISTRY
-)
+from prometheus_fastapi_instrumentator import Instrumentator
 
 from app.database import (
     engine,
@@ -27,6 +22,10 @@ app = FastAPI(
 )
 
 
+# Enable Prometheus Instrumentation
+Instrumentator().instrument(app).expose(app)
+
+
 # Database Dependency
 def get_db():
     db = SessionLocal()
@@ -43,11 +42,11 @@ def get_db():
 def home():
 
     return {
-        "message": "DevOps Platform API Running - Version 3"
+        "message": "DevOps Platform API Running - Version 4"
     }
 
 
-# Health Check Endpoint
+# Health Check
 @app.get("/health")
 def health():
 
@@ -56,17 +55,7 @@ def health():
     }
 
 
-# Prometheus Metrics Endpoint
-@app.get("/metrics")
-def metrics():
-
-    return Response(
-        content=generate_latest(REGISTRY),
-        media_type=CONTENT_TYPE_LATEST
-    )
-
-
-# Create User Endpoint
+# Create User
 @app.post("/users")
 def create_user(
     user: UserCreate,

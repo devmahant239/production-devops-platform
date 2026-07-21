@@ -7,7 +7,7 @@ backend:
 
   image:
     repository: dev239/devops-backend
-    tag:  v4
+    tag:  v5
     pullPolicy: IfNotPresent
 
   containerPort: 8000
