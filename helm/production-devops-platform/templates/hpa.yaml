@@ -15,8 +15,8 @@ spec:
     kind: Deployment
     name: backend-deployment
 
-  minReplicas: {{ .Values.hpa.minReplicas }}
   maxReplicas: {{ .Values.hpa.maxReplicas }}
+  minReplicas: {{ .Values.hpa.minReplicas }}
 
   metrics:
     - type: Resource
